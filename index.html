@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Calculatrice Budgétaire</title>
 
   <!-- ✅ ICÔNE DU SITE (ONGLET / SAFARI / ÉCRAN D'ACCUEIL) -->
@@ -97,6 +97,8 @@
       display: none;
       flex-direction: column;
       z-index: 20;
+      max-height: min(420px, 55vh);
+      overflow-y: auto;
     }
 
     .dropdown-item {
@@ -350,11 +352,170 @@
     }
 
     .delete-btn:active { color: #dc2626; }
+
+    /* ===================== PAGES ===================== */
+    body {
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      padding-bottom: calc(114px + env(safe-area-inset-bottom));
+    }
+
+    .page[hidden] { display: none; }
+
+    .champ-date { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 17px; color: #6b7280; white-space: nowrap; }
+    .champ-date input { font-family: inherit; flex: 1; min-width: 0; min-height: 24px; text-align: right; -webkit-appearance: none; appearance: none; }
+    .champ-date input::-webkit-date-and-time-value { text-align: right; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 72px;
+      border: none;
+      background: none;
+      resize: none;
+      outline: none;
+      overflow: hidden;
+      font: 400 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", sans-serif;
+      color: #1f2937;
+    }
+    textarea::placeholder { color: #9ca3af; }
+
+    .resume { display: flex; justify-content: space-between; gap: 12px; padding: 4px 4px 8px; font-size: 16px; color: #4b5563; }
+    .resume[hidden] { display: none; }
+    .resume strong { font-weight: 900; color: #111827; }
+    .vide { padding: 22px 12px; text-align: center; font-size: 16px; line-height: 1.45; color: #6b7280; }
+
+    .carte-corps {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: none;
+      background: none;
+      font: inherit;
+      text-align: left;
+      color: #1f2937;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .carte-corps:focus-visible, .delete-btn:focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; border-radius: 8px; }
+    .carte-texte { flex: 1; min-width: 0; }
+    .carte-nom { font-size: 17px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+    .carte-detail { margin-top: 3px; font-size: 14px; line-height: 1.3; color: #6b7280; }
+    .carte-droite { flex: none; text-align: right; }
+    .carte-prix { font-size: 17px; line-height: 1.25; font-weight: 900; color: #111827; }
+    .carte-reste { margin-top: 3px; font-size: 14px; line-height: 1.3; font-weight: 700; color: #15803d; }
+    .carte-reste.bientot { color: #b45309; }
+    .carte-reste.urgent { color: #dc2626; }
+    .carte-reste.fini { color: #6b7280; }
+    .carte-note { font-size: 17px; line-height: 1.4; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .operation.note { align-items: flex-start; }
+    .operation.editing .edit-fields.colonne { flex-direction: column; }
+    .operation.editing .edit-fields.colonne input { text-align: left; font-weight: 400; color: #1f2937; }
+    .operation.editing textarea { border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; padding: 8px; }
+    .operation.editing .champ-date { font-size: 16px; }
+
+    /* ===================== NAV BAR LIQUID GLASS ===================== */
+    #bar {
+      --accent: #1d4ed8;
+      position: fixed;
+      z-index: 50;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      margin-inline: auto;
+      width: min(360px, calc(100vw - 24px));
+      height: 66px;
+      transition: transform .3s ease, opacity .2s ease, visibility 0s;
+    }
+    /* la barre s'efface pendant la saisie au clavier */
+    #bar.cachee { transform: translateY(130px); opacity: 0; visibility: hidden; transition: transform .3s ease, opacity .2s ease, visibility 0s .3s; }
+    #bar > * { position: absolute; }
+
+    .glass {
+      inset: 0;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, 0);
+      -webkit-backdrop-filter: blur(8px) saturate(1.8) brightness(1.15) contrast(1.05);
+      backdrop-filter: blur(0px) url(#lg-filter) blur(.6px) saturate(1.5) brightness(1.1);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .15),
+        inset 1.5px 1.5px 0 rgba(255, 255, 255, .5),
+        inset 0 0 12px rgba(255, 255, 255, .2),
+        0 8px 32px rgba(0, 0, 0, .2);
+    }
+    #lens { inset: 0; width: 100%; height: 100%; border-radius: 100px; filter: blur(.4px) saturate(1.5) brightness(1.1); display: none; }
+    .calcule #lens { display: block; }
+    .calcule .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    /* au centre, le texte de la page s'estompe pour laisser lire les onglets ; les bords restent clairs et déformants */
+    .recul {
+      inset: 0;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, .5);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      -webkit-mask: linear-gradient(90deg, transparent 8px, #000 26px calc(100% - 26px), transparent calc(100% - 8px)), linear-gradient(transparent 4px, #000 12px calc(100% - 10px), transparent calc(100% - 3px));
+      -webkit-mask-composite: source-in;
+      mask: linear-gradient(90deg, transparent 8px, #000 26px calc(100% - 26px), transparent calc(100% - 8px)), linear-gradient(transparent 4px, #000 12px calc(100% - 10px), transparent calc(100% - 3px));
+      mask-composite: intersect;
+    }
+    /* épaisseur du verre, visible même sur fond blanc */
+    .tranche {
+      inset: 0;
+      border-radius: 100px;
+      pointer-events: none;
+      box-shadow:
+        inset 0 0 0 .5px rgba(15, 23, 42, .2),
+        inset 0 -9px 14px -9px rgba(15, 23, 42, .2),
+        inset 0 8px 12px -9px rgba(15, 23, 42, .14),
+        inset 9px 0 14px -9px rgba(70, 140, 255, .4),
+        inset -9px 0 14px -9px rgba(255, 110, 150, .32);
+    }
+    #ombre { left: 0; top: 0; border-radius: 100px; box-shadow: 0 4px 14px rgba(15, 23, 42, .2); pointer-events: none; }
+    #bulle { left: 0; top: 0; pointer-events: none; filter: saturate(1.35); }
+    #net { inset: 0; pointer-events: none; }
+
+    .tabs { inset: 6px; display: flex; touch-action: none; }
+    #net .tabs { position: absolute; }
+    .tabs > * {
+      flex: none;
+      width: var(--tab);
+      height: 54px;
+      text-align: center;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 2px;
+      border: 0;
+      border-radius: 100px;
+      background: none;
+      color: #111827;
+      font: 600 12.5px/1.05 -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue", sans-serif;
+      text-shadow: 0 0 2px rgba(255, 255, 255, .95), 0 0 6px rgba(255, 255, 255, .9);
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .tabs svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    #net .tabs > * { color: var(--accent); font-weight: 700; text-shadow: none; }
+    #net .tabs svg { stroke-width: 2.3; }
+    .tabs button:focus-visible { outline: none; }
+    #bar:has(button:focus-visible) { outline: 3px solid #1d4ed8; outline-offset: 3px; border-radius: 100px; }
+
+    @media (prefers-reduced-motion: reduce) { #bar, #bar * { transition: none !important; } }
   </style>
 </head>
 
 <body>
   <div class="container">
+
+    <!-- ===================== PAGE 1 : CALCULATRICE BUDGÉTAIRE ===================== -->
+    <section class="page" id="page-calculatrice" aria-label="Calculatrice budgétaire">
     <div class="input-row">
 
       <div class="input-block">
@@ -386,7 +547,62 @@
     </div>
 
     <div class="operations" id="operations"></div>
+    </section>
+
+    <!-- ===================== PAGE 2 : ABONNEMENT PROVISOIRE ===================== -->
+    <section class="page" id="page-abonnements" aria-label="Abonnement provisoire" hidden>
+      <div class="input-row">
+        <div class="input-block">
+          <div class="input-wrapper"><input type="text" id="aboNom" placeholder="Abonnement" aria-label="Nom de l'abonnement"></div>
+          <div class="input-wrapper"><input type="number" id="aboPrix" placeholder="Prix par mois" aria-label="Prix par mois" step="0.01" inputmode="decimal"></div>
+          <div class="input-wrapper"><label class="champ-date">Se termine le <input type="date" id="aboFin"></label></div>
+        </div>
+        <div class="action-row"><button class="action-btn" type="button" id="aboAjout" aria-label="Ajouter l'abonnement">+</button></div>
+      </div>
+      <div id="aboResume" class="resume" hidden></div>
+      <div class="operations" id="abonnements"></div>
+    </section>
+
+    <!-- ===================== PAGE 3 : NOTES DIVERSES ===================== -->
+    <section class="page" id="page-notes" aria-label="Notes diverses" hidden>
+      <div class="input-row">
+        <div class="input-block"><div class="input-wrapper"><textarea id="noteTexte" placeholder="Écrire une note…" aria-label="Nouvelle note"></textarea></div></div>
+        <div class="action-row"><button class="action-btn" type="button" id="noteAjout" aria-label="Ajouter la note">+</button></div>
+      </div>
+      <div class="operations" id="notes"></div>
+    </section>
   </div>
+
+  <!-- ===================== NAV BAR ===================== -->
+  <nav id="bar" aria-label="Navigation principale">
+    <canvas id="lens" aria-hidden="true"></canvas>
+    <div class="glass"></div>
+    <div class="recul"></div>
+    <div class="tranche"></div>
+    <div class="tabs" id="tabs">
+      <button type="button" id="t0" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7.5h7M9 12.2h.01M12 12.2h.01M15 12.2h.01M9 16.6h.01M12 16.6h.01M15 16.6h.01"/></svg><span>Calculatrice<br>budgétaire</span></button>
+      <button type="button" id="t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4M12 13v2.4l1.8 1.2"/></svg><span>Abonnement<br>provisoire</span></button>
+      <button type="button" id="t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg><span>Notes<br>diverses</span></button>
+    </div>
+    <div id="ombre"></div>
+    <canvas id="bulle" aria-hidden="true"></canvas>
+    <div id="net" aria-hidden="true"><div class="tabs" id="copie"></div></div>
+  </nav>
+
+  <!-- Filtre de réfraction : sa carte est recalculée à la taille exacte de la barre -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="lg-filter" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage id="map" x="0" y="0" width="360" height="76" result="displacementMap"/>
+      <feDisplacementMap id="dR" in="SourceGraphic" in2="displacementMap" scale="72" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix type="matrix" result="displacedR" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+      <feDisplacementMap id="dG" in="SourceGraphic" in2="displacementMap" scale="69" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix type="matrix" result="displacedG" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+      <feDisplacementMap id="dB" in="SourceGraphic" in2="displacementMap" scale="66" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix type="matrix" result="displacedB" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+      <feBlend in="displacedR" in2="displacedG" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="displacedB" mode="screen"/>
+    </filter>
+  </svg>
 
   <script>
     let operations = [];
@@ -408,8 +624,10 @@
       try {
         const savedOperations = localStorage.getItem('budgetOperations');
         const savedPresets = localStorage.getItem('budgetPresets');
-        if (savedOperations) operations = JSON.parse(savedOperations);
-        if (savedPresets) presets = JSON.parse(savedPresets);
+        const ops = savedOperations && JSON.parse(savedOperations);
+        const pre = savedPresets && JSON.parse(savedPresets);
+        if (Array.isArray(ops)) operations = ops.filter(o => o && typeof o === "object");
+        if (Array.isArray(pre)) presets = pre.filter(p => p && typeof p === "object");
       } catch (e) {
         console.error('Erreur lors du chargement des données:', e);
       }
@@ -564,14 +782,29 @@
       document.getElementById("presetsEditor").style.display = "none";
     }
 
+    /* Une modification ouverte est enregistrée avant que la liste soit redessinée */
+    let editionEnCours = null;
+    function validerEdition() {
+      const appliquer = editionEnCours;
+      editionEnCours = null;
+      if (appliquer) appliquer();
+    }
+
+    /* Arrondi au centime, sans jamais afficher « -0.00 » */
+    function euros(n) {
+      const r = Math.round((Number(n) || 0) * 100) / 100;
+      return (r === 0 ? 0 : r).toFixed(2);
+    }
+
     function render() {
+      validerEdition();
       const c = document.getElementById("operations");
       c.innerHTML = "";
       let balance = 0;
 
       operations.forEach((op, i) => {
         const isTitle = op.type === "title";
-        if (!isTitle) balance += op.amount;
+        if (!isTitle) balance += Number(op.amount) || 0;
 
         const r = document.createElement("div");
         r.className = "operation" + (isTitle ? " title-block" : "");
@@ -579,16 +812,20 @@
 
         let longPressTimer;
 
-        r.addEventListener('touchstart', () => {
+        /* pas d'appui long sur un bouton ni sur une ligne déjà en cours de modification */
+        const appuiLong = (e) => {
+          clearTimeout(longPressTimer);
+          if (e.target.closest('button') || r.classList.contains('editing')) return;
           longPressTimer = setTimeout(() => editOperation(op.id, r), 500);
-        }, { passive: true });
+        };
+
+        r.addEventListener('touchstart', appuiLong, { passive: true });
+        r.addEventListener('touchcancel', () => clearTimeout(longPressTimer), { passive: true });
 
         r.addEventListener('touchend', () => clearTimeout(longPressTimer), { passive: true });
         r.addEventListener('touchmove', () => clearTimeout(longPressTimer), { passive: true });
 
-        r.addEventListener('mousedown', () => {
-          longPressTimer = setTimeout(() => editOperation(op.id, r), 500);
-        });
+        r.addEventListener('mousedown', appuiLong);
         r.addEventListener('mouseup', () => clearTimeout(longPressTimer));
         r.addEventListener('mouseleave', () => clearTimeout(longPressTimer));
 
@@ -638,11 +875,11 @@
         } else {
           const amt = document.createElement("div");
           amt.className = "op-amount " + (op.amount >= 0 ? "positive" : "negative");
-          amt.textContent = (op.amount >= 0 ? "+" : "") + op.amount.toFixed(2) + " €";
+          amt.textContent = (op.amount >= 0 ? "+" : "") + euros(op.amount) + " €";
 
           const bal = document.createElement("div");
           bal.className = "op-balance";
-          bal.textContent = balance.toFixed(2) + " €";
+          bal.textContent = euros(balance) + " €";
 
           r.append(mv, amt, nm, bal, del);
         }
@@ -653,7 +890,12 @@
 
     function editOperation(id, element) {
       const op = operations.find(o => o.id === id);
-      if (!op) return;
+      if (!op || element.classList.contains('editing')) return;
+      if (editionEnCours) {
+        render();
+        element = document.querySelector(`#operations [data-id="${id}"]`);
+        if (!element) return;
+      }
 
       const isTitle = op.type === "title";
       const originalName = op.name;
@@ -691,20 +933,20 @@
       cancelBtn.className = 'edit-btn cancel';
       cancelBtn.type = "button";
       cancelBtn.textContent = 'Annuler';
-      cancelBtn.onclick = () => render();
+      cancelBtn.onclick = () => { editionEnCours = null; render(); };
 
       const saveBtn = document.createElement('button');
       saveBtn.className = 'edit-btn';
       saveBtn.type = "button";
       saveBtn.textContent = 'Valider';
-      saveBtn.onclick = () => {
+      saveBtn.onclick = () => render();
+      editionEnCours = () => {
         op.name = nameInputEdit.value.trim() || originalName;
         if (!isTitle) {
           const parsed = parseFloat(amountInputEdit.value);
           op.amount = Number.isFinite(parsed) ? parsed : originalAmount;
         }
         saveOperations();
-        render();
       };
 
       actions.append(cancelBtn, saveBtn);
@@ -727,9 +969,8 @@
       } else {
         const amount = parseAmount(value);
         if (!isNaN(amount) && value !== '-' && value !== '.') {
-          const formatted = amount.toFixed(2);
-          minusBtn.textContent = '−' + formatted;
-          plusBtn.textContent = '+' + formatted;
+          minusBtn.textContent = '−' + euros(Math.abs(amount));
+          plusBtn.textContent = (amount < 0 ? '−' : '+') + euros(Math.abs(amount));
         } else {
           minusBtn.textContent = '−';
           plusBtn.textContent = '+';
@@ -742,6 +983,339 @@
     renderDropdown();
     render();
     amountInput.dispatchEvent(new Event('input'));
+  </script>
+
+  <!-- ===================== ABONNEMENTS ET NOTES ===================== -->
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const lire = cle => { try { const v = JSON.parse(localStorage.getItem(cle)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const ecrire = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) { console.error('Erreur lors de la sauvegarde:', e); } };
+    const el = (tag, classe, texte) => { const n = document.createElement(tag); if (classe) n.className = classe; if (texte != null) n.textContent = texte; return n; };
+    const nouvelId = liste => { let id = Date.now(); while (liste.some(x => x.id === id)) id++; return id; };
+    const bouton = (classe, texte, action) => { const b = el('button', classe, texte); b.type = 'button'; b.onclick = action; return b; };
+    /* une modification ouverte est enregistrée avant tout autre changement */
+    const edition = { abo: null, note: null };
+    const valider = quoi => { const f = edition[quoi]; edition[quoi] = null; if (f) f(); };
+    const grandir = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
+
+    /* ---------- Abonnement provisoire ---------- */
+    let abos = lire('budgetAbonnements');
+    const jour = iso => { const [a, m, j] = iso.split('-').map(Number); return new Date(a, m - 1, j); };
+    const resteJours = iso => { const n = new Date(); return Math.round((jour(iso) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
+    const dateFr = iso => jour(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    function afficherAbos() {
+      valider('abo');
+      const c = $('abonnements'); c.innerHTML = '';
+      const rang = a => { const r = a.fin ? resteJours(a.fin) : 1e6; return r < 0 ? 2e6 - r : r; };
+      const liste = [...abos].sort((x, y) => rang(x) - rang(y));
+      const actifs = liste.filter(a => !a.fin || resteJours(a.fin) >= 0);
+      const resume = $('aboResume'); resume.hidden = !abos.length; resume.innerHTML = '';
+      resume.append(el('span', '', actifs.length + ' en cours'), el('strong', '', actifs.reduce((s, a) => s + a.prix, 0).toFixed(2) + ' € par mois'));
+      if (!liste.length) c.append(el('p', 'vide', 'Ajoute un essai gratuit ou un abonnement temporaire avec sa date de fin : tu verras combien de jours il reste.'));
+      liste.forEach(a => {
+        const carte = el('div', 'operation'), corps = bouton('carte-corps', null, () => { afficherAbos(); editerAbo(a, $('abonnements').querySelector(`[data-id="${a.id}"]`)); });
+        const gauche = el('span', 'carte-texte'), droite = el('span', 'carte-droite');
+        const r = a.fin ? resteJours(a.fin) : null;
+        gauche.append(bloc('carte-nom', a.nom), bloc('carte-detail', a.fin ? (r < 0 ? 'Terminé le ' : 'Fin le ') + dateFr(a.fin) : 'Sans date de fin'));
+        droite.append(bloc('carte-prix', a.prix ? a.prix.toFixed(2) + ' €' : 'Gratuit'));
+        if (r !== null) droite.append(bloc('carte-reste' + (r < 0 ? ' fini' : r <= 3 ? ' urgent' : r <= 7 ? ' bientot' : ''), r < 0 ? 'Terminé' : r === 0 ? "Aujourd'hui" : r === 1 ? 'Demain' : r + ' jours'));
+        corps.append(gauche, droite); corps.setAttribute('aria-label', 'Modifier ' + a.nom);
+        const sup = bouton('delete-btn', '×', () => { abos = abos.filter(x => x.id !== a.id); ecrire('budgetAbonnements', abos); afficherAbos(); });
+        sup.setAttribute('aria-label', 'Supprimer ' + a.nom); carte.dataset.id = a.id;
+        carte.append(corps, sup); c.append(carte);
+      });
+    }
+    function bloc(classe, texte) { const n = el('span', classe, texte); n.style.display = 'block'; return n; }
+
+    function editerAbo(a, carte) {
+      carte.className = 'operation editing'; carte.innerHTML = '';
+      const champs = el('div', 'edit-fields colonne');
+      const champ = (type, valeur, nom) => { const i = el('input'); i.type = type; i.value = valeur; i.placeholder = nom; i.setAttribute('aria-label', nom); return i; };
+      const nom = champ('text', a.nom, 'Abonnement'), prix = champ('number', a.prix || '', 'Prix par mois'), fin = champ('date', a.fin || '', 'Date de fin');
+      prix.step = '0.01'; prix.inputMode = 'decimal';
+      const l = el('label', 'champ-date', 'Se termine le '); l.append(fin);
+      champs.append(nom, prix, l);
+      const actions = el('div', 'edit-actions');
+      actions.append(bouton('edit-btn cancel', 'Annuler', () => { edition.abo = null; afficherAbos(); }), bouton('edit-btn', 'Valider', () => afficherAbos()));
+      edition.abo = () => {
+        a.nom = nom.value.trim() || a.nom; a.prix = Math.abs(parseAmount(prix.value)) || 0; a.fin = fin.value || '';
+        ecrire('budgetAbonnements', abos);
+      };
+      carte.append(champs, actions); nom.focus();
+    }
+
+    $('aboAjout').onclick = () => {
+      const nom = $('aboNom').value.trim();
+      if (!nom) { $('aboNom').focus(); return; }
+      abos.push({ id: nouvelId(abos), nom, prix: Math.abs(parseAmount($('aboPrix').value)) || 0, fin: $('aboFin').value || '' });
+      $('aboNom').value = $('aboPrix').value = $('aboFin').value = '';
+      ecrire('budgetAbonnements', abos); afficherAbos();
+    };
+
+    /* ---------- Notes diverses ---------- */
+    let notes = lire('budgetNotes');
+    function afficherNotes() {
+      valider('note');
+      const c = $('notes'); c.innerHTML = '';
+      if (!notes.length) c.append(el('p', 'vide', 'Tes notes apparaîtront ici. Touche une note pour la modifier.'));
+      notes.forEach(n => {
+        const carte = el('div', 'operation note'), corps = bouton('carte-corps', null, () => { afficherNotes(); editerNote(n, $('notes').querySelector(`[data-id="${n.id}"]`)); }), t = el('span', 'carte-texte');
+        t.append(bloc('carte-note', n.texte), bloc('carte-detail', new Date(n.date).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })));
+        corps.append(t);
+        const sup = bouton('delete-btn', '×', () => { notes = notes.filter(x => x.id !== n.id); ecrire('budgetNotes', notes); afficherNotes(); });
+        sup.setAttribute('aria-label', 'Supprimer la note'); carte.dataset.id = n.id;
+        carte.append(corps, sup); c.append(carte);
+      });
+    }
+    function editerNote(n, carte) {
+      carte.className = 'operation editing'; carte.innerHTML = '';
+      const t = el('textarea'); t.value = n.texte; t.setAttribute('aria-label', 'Modifier la note'); t.oninput = () => grandir(t);
+      const actions = el('div', 'edit-actions');
+      actions.append(bouton('edit-btn cancel', 'Annuler', () => { edition.note = null; afficherNotes(); }), bouton('edit-btn', 'Valider', () => afficherNotes()));
+      edition.note = () => {
+        const v = t.value.trim(); if (v && v !== n.texte) { n.texte = v; n.date = Date.now(); ecrire('budgetNotes', notes); }
+      };
+      carte.append(t, actions); grandir(t); t.focus();
+    }
+    const brouillon = v => { try { v ? localStorage.setItem('budgetBrouillon', v) : localStorage.removeItem('budgetBrouillon'); } catch (e) {} };
+    $('noteTexte').addEventListener('input', e => { grandir(e.target); brouillon(e.target.value); });
+    try { $('noteTexte').value = localStorage.getItem('budgetBrouillon') || ''; } catch (e) {}
+    const roNote = new ResizeObserver(() => { const t = $('noteTexte'); if (t.offsetWidth && t.scrollHeight > t.clientHeight + 2) grandir(t); });
+    roNote.observe($('noteTexte'));
+    $('noteAjout').onclick = () => {
+      const v = $('noteTexte').value.trim(); if (!v) { $('noteTexte').focus(); return; }
+      notes.unshift({ id: nouvelId(notes), texte: v, date: Date.now() });
+      $('noteTexte').value = ''; $('noteTexte').style.height = ''; brouillon('');
+      ecrire('budgetNotes', notes); afficherNotes();
+    };
+
+    afficherAbos(); afficherNotes();
+    /* les jours restants se remettent à jour au retour dans l'app */
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('abonnements').querySelector('.editing')) afficherAbos(); });
+  })();
+  </script>
+
+  <!-- ===================== NAV BAR LIQUID GLASS ===================== -->
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const bar = $('bar'), lens = $('lens'), bulle = $('bulle'), ombre = $('ombre'), zone = $('tabs'), menu = $('dropdownMenu');
+    const tabs = [...zone.children], pages = ['page-calculatrice', 'page-abonnements', 'page-notes'].map($), hauteurs = [0, 0, 0];
+    const calme = matchMedia('(prefers-reduced-motion: reduce)'), tactile = matchMedia('(pointer: coarse)');
+    $('copie').innerHTML = tabs.map(t => `<div>${t.innerHTML}</div>`).join('');
+
+    /* Chrome, Edge et Android appliquent le filtre SVG eux-mêmes.
+       Safari et iPhone ne savent pas : la page est redessinée sous la barre, puis déformée avec la même formule. */
+    const natif = /Chrom(e|ium)\//.test(navigator.userAgent);
+    if (!natif) bar.classList.add('calcule');
+
+    const G = 14;                         // marge capturée autour de la barre
+    let S = 2, W = 0, H = 0, sw = 0, sh = 0, px = null, lut = null, dans = null, courant = 0, attente = false;
+    const bande = document.createElement('canvas'), bc = bande.getContext('2d', { willReadFrequently: true });
+    const pas = () => (W - 12) / tabs.length;
+
+    /* ---------- dessiner ce qui se trouve derrière la barre ---------- */
+    const plein = c => c && c !== 'transparent' && !/, 0\)$/.test(c);
+    function cadre(x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h / 2)); bc.beginPath(); bc.moveTo(x + r, y);
+      bc.arcTo(x + w, y, x + w, y + h, r); bc.arcTo(x + w, y + h, x, y + h, r); bc.arcTo(x, y + h, x, y, r); bc.arcTo(x, y, x + w, y, r); bc.closePath();
+    }
+    function police(cs) { bc.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; bc.fillStyle = cs.color; if ('letterSpacing' in bc) bc.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing; }
+    const base = (haut, h) => { const m = bc.measureText('Ag'), a = m.fontBoundingBoxAscent ?? 13, d = m.fontBoundingBoxDescent ?? 4; return haut + (h - a - d) / 2 + a; };
+    function ligne(texte, x, haut, h, cs) { bc.fillText(cs.textTransform === 'uppercase' ? texte.toUpperCase() : texte, x, base(haut, h)); }
+    function texte(n, cs, y0, y1) {
+      const s = n.data; if (!s.trim()) return;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const rs = r.getClientRects(); if (!rs.length) return;
+      police(cs);
+      if (rs.length === 1) { ligne(s.trim(), rs[0].left, rs[0].top, rs[0].height, cs); return; }
+      let mot = /\S+\s?/g, m, bas = null, suite = '', x = 0, h = 0;
+      while ((m = mot.exec(s))) {
+        r.setStart(n, m.index); r.setEnd(n, m.index + m[0].trimEnd().length); const q = r.getClientRects()[0]; if (!q) continue;
+        if (bas === null || Math.abs(q.top - bas) > 3) { if (suite && bas < y1 && bas + h > y0) ligne(suite, x, bas, h, cs); suite = ''; bas = q.top; x = q.left; h = q.height; }
+        suite += m[0].replace(/\s/g, ' ');
+      }
+      if (suite && bas < y1 && bas + h > y0) ligne(suite, x, bas, h, cs);
+    }
+    function saisie(e, cs, r) {
+      let v = e.value, vide = !v; if (vide) v = e.placeholder || '';
+      if (e.type === 'date' && !vide) v = e.value.split('-').reverse().join('/');
+      if (!v) return;
+      police(cs); if (vide) bc.fillStyle = '#9ca3af';
+      const g = r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), l = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (e.localName === 'textarea') {
+        const lh = parseFloat(cs.lineHeight) || 24; let y = r.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+        for (const p of v.split('\n')) { let s = ''; for (const m of (p.match(/[^ ]+ ?| /g) || [''])) { if (s && bc.measureText(s + m).width > l) { ligne(s, g, y, lh, cs); y += lh; s = ''; } s += m; } ligne(s, g, y, lh, cs); y += lh; }
+        return;
+      }
+      bc.save(); bc.beginPath(); bc.rect(r.left, r.top, r.width, r.height); bc.clip();
+      if (cs.textAlign === 'right') { bc.textAlign = 'right'; ligne(v, g + l, r.top, r.height, cs); } else ligne(v, g, r.top, r.height, cs);
+      bc.restore();
+    }
+    function peindreDom(e, y0, y1) {
+      const r = e.getBoundingClientRect(); if (!r.width || r.bottom < y0 - 12 || r.top > y1 + 12) return;
+      const cs = getComputedStyle(e); if (cs.visibility === 'hidden') return;
+      const rayon = parseFloat(cs.borderTopLeftRadius) || 0;
+      if (plein(cs.backgroundColor)) {
+        bc.save();
+        const o = cs.boxShadow.match(/^(rgba?\([^)]+\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/);
+        if (o) { bc.shadowColor = o[1]; bc.shadowOffsetX = o[2] * S; bc.shadowOffsetY = o[3] * S; bc.shadowBlur = o[4] * S; }
+        bc.fillStyle = cs.backgroundColor; cadre(r.left, r.top, r.width, r.height, rayon); bc.fill(); bc.restore();
+      }
+      const bb = parseFloat(cs.borderBottomWidth), bt = parseFloat(cs.borderTopWidth);
+      if (bt && plein(cs.borderTopColor)) { bc.strokeStyle = cs.borderTopColor; bc.lineWidth = bt; cadre(r.left + bt / 2, r.top + bt / 2, r.width - bt, r.height - bt, rayon); bc.stroke(); }
+      else if (bb && plein(cs.borderBottomColor)) { bc.fillStyle = cs.borderBottomColor; bc.fillRect(r.left, r.bottom - bb, r.width, bb); }
+      if (e.localName === 'input' || e.localName === 'textarea') { saisie(e, cs, r); return; }
+      for (const n of e.childNodes) { if (n.nodeType === 3) texte(n, cs, y0, y1); else if (n.nodeType === 1 && n !== menu) peindreDom(n, y0, y1); }
+    }
+    function capturer() {
+      const b = bar.getBoundingClientRect(), x0 = b.left - G, t = getComputedStyle(bar).transform, y0 = b.top - (t && t !== 'none' ? new DOMMatrix(t).m42 : 0) - G;
+      bc.setTransform(S, 0, 0, S, 0, 0); bc.textAlign = 'left'; bc.textBaseline = 'alphabetic';
+      bc.fillStyle = '#ffffff'; bc.fillRect(0, 0, sw / S, sh / S);
+      bc.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
+      peindreDom(pages[courant], y0, y0 + H + 2 * G);
+      if (menu.style.display === 'flex') peindreDom(menu, y0, y0 + H + 2 * G);
+      px = new Uint32Array(bc.getImageData(0, 0, sw, sh).data.buffer);
+    }
+
+    /* ---------- la lentille ---------- */
+    function mesurer() {
+      W = bar.clientWidth; H = bar.clientHeight; S = Math.min(3, Math.max(2, devicePixelRatio || 1));
+      sw = bande.width = Math.round((W + 2 * G) * S); sh = bande.height = Math.round((H + 2 * G) * S);
+      const k = H / 280, m = 40 * k, n = 254 * k, img = $('map');
+      img.setAttribute('width', W); img.setAttribute('height', H);
+      img.setAttribute('href', 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="Y" x1="0" x2="0" y1="6%" y2="94%"><stop offset="0%" stop-color="#0F0"/><stop offset="100%" stop-color="#000"/></linearGradient><linearGradient id="X" x1="4%" x2="96%" y1="0" y2="0"><stop offset="0%" stop-color="#F00"/><stop offset="100%" stop-color="#000"/></linearGradient></defs><rect width="${W}" height="${H}" fill="#808080"/><g filter="blur(2px)"><rect width="${W}" height="${H}" fill="#000080"/><rect width="${W}" height="${H}" fill="url(#Y)" style="mix-blend-mode:screen"/><rect width="${W}" height="${H}" fill="url(#X)" style="mix-blend-mode:screen"/><rect x="${m}" y="${m}" width="${W - 2 * m}" height="${H - 2 * m}" rx="${H / 2 - m}" ry="${H / 2 - m}" fill="#808080" filter="blur(${m}px)"/></g></svg>`));
+      [['dR', 3], ['dG', 0], ['dB', -3]].forEach(([id, d]) => $(id).setAttribute('scale', n + d));
+      bar.style.setProperty('--tab', pas() + 'px');
+      /* table : pour chaque pixel de la barre, le pixel de la page à afficher (rouge, vert, bleu) */
+      const w = lens.width = Math.round(W * S), h = lens.height = Math.round(H * S), g = Math.round(G * S), R = H / 2 - m;
+      dans = new Uint8Array(w * h); lut = [new Int32Array(w * h), new Int32Array(w * h), new Int32Array(w * h)];
+      for (let j = 0, i = 0; j < h; j++) for (let q = 0; q < w; q++, i++) {
+        const x = (q + .5) / S, y = (j + .5) / S, dx = Math.max(Math.abs(x - W / 2) - (W / 2 - m - R), 0), d = Math.hypot(dx, y - H / 2) - R;
+        dans[i] = d < m ? 1 : 0;
+        const bord = 1 - 1 / (1 + Math.exp(1.7 * d / m));
+        const ox = (Math.min(1, Math.max(0, 1 - (x / W - .04) / .92)) - .5) * bord, oy = (Math.min(1, Math.max(0, 1 - (y / H - .06) / .88)) - .5) * bord;
+        [3, 0, -3].forEach((e, l) => { lut[l][i] = (g + Math.min(h - 1, Math.max(0, Math.round((y + oy * (n + e)) * S)))) * sw + g + Math.min(w - 1, Math.max(0, Math.round((x + ox * (n + e)) * S))); });
+      }
+      bulle.width = 1; b.x = b.tx = courant * pas();
+    }
+    function actualiser() {
+      attente = false; if (!lut || bar.classList.contains('cachee')) return;
+      capturer();
+      if (!natif) {
+        const c = lens.getContext('2d'), out = c.createImageData(lens.width, lens.height), o = new Uint32Array(out.data.buffer), [r, v, u] = lut;
+        for (let i = 0; i < o.length; i++) o[i] = 0xff000000 | (px[r[i]] & 0xff) | (px[v[i]] & 0xff00) | (px[u[i]] & 0xff0000);
+        c.putImageData(out, 0, 0);
+      }
+      peindre();
+    }
+    const bientot = () => { if (!attente) { attente = true; requestAnimationFrame(actualiser); } };
+
+    /* ---------- la bulle ---------- */
+    const b = { x: 0, v: 0, tx: 0, l: 0, lv: 0, tl: 0, suit: false, tient: false, t: 0, raf: 0 };
+    function peindre() {
+      if (!px) return;
+      const P = pas(), l = Math.max(0, b.l), k1 = Math.min(1, l), et = Math.min(18, Math.abs(b.v) * .012);
+      const w = P * (1 + .1 * l) + et, h = 54 * (1 + .28 * l) - et * .4, cx = 6 + b.x + P / 2, cy = H / 2;
+      ombre.style.cssText = `width:${w}px;height:${h}px;transform:translate(${cx - w / 2}px,${cy - h / 2}px);opacity:${.25 + .75 * k1}`;
+      /* l'icône et le nom sélectionnés restent vectoriels, donc nets */
+      $('net').style.clipPath = `inset(${cy - h / 2}px ${W - cx - w / 2}px ${H - cy - h / 2}px ${cx - w / 2}px round ${Math.min(w, h) / 2}px)`;
+      $('copie').style.transformOrigin = `${cx - 6}px ${cy - 6}px`; $('copie').style.transform = l > .004 ? `scale(${1 + .16 * l})` : 'none';
+      const M = 3, x0 = Math.floor((cx - w / 2 - M) * S), y0 = Math.floor((cy - h / 2 - M) * S), cw = Math.ceil((w + 2 * M) * S), ch = Math.ceil((h + 2 * M) * S);
+      if (bulle.width < cw || bulle.height < ch) { bulle.width = Math.max(cw, Math.ceil((P * 1.1 + 28) * S)); bulle.height = Math.max(ch, Math.ceil(80 * S)); bulle.style.width = bulle.width / S + 'px'; bulle.style.height = bulle.height / S + 'px'; }
+      const K = bulle.width, c = bulle.getContext('2d'), img = c.createImageData(K, bulle.height), D = img.data, lw = lens.width, lh = lens.height, g = Math.round(G * S);
+      const hw = w / 2, hh = h / 2, R = Math.min(hw, hh), zoom = 1 / (1 + .16 * l), band = 11 + 9 * l, bord = 1 + 13 * l, amp = 13 + 15 * l, chroma = .06 + .16 * l, voile = .93 - .5 * k1;
+      const teinte = [222 + 33 * k1, 227 + 28 * k1, 237 + 18 * k1];
+      for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+        const X = (x0 + i + .5) / S - cx, Y = (y0 + j + .5) / S - cy;
+        const qx = Math.max(Math.abs(X) - hw + R, 0) * Math.sign(X), qy = Math.max(Math.abs(Y) - hh + R, 0) * Math.sign(Y), len = Math.hypot(qx, qy) || 1e-4, d = len - R;
+        const cov = Math.min(1, Math.max(0, .5 - d * S)); if (!cov) continue;
+        const nx = qx / len, ny = qy / len, t = Math.min(1, -d / band), e = t < 0 ? 1 : (1 - t) * (1 - t) * (1 - t * .4), q0 = Math.max(0, Math.min(1, -d / bord)), v = voile * q0 * q0 * (3 - 2 * q0);
+        const spec = d > -2.2 ? Math.pow(Math.abs(nx * .55 + ny * .835), 2.5) * (1 + d / 2.2) : 0, iris = (nx * .6 - ny * .8) * e * k1, o = (j * K + i) * 4;
+        for (let k = 0; k < 3; k++) {
+          const A = amp * e * (1 + (1 - k) * chroma), u = Math.round((cx + X * zoom - nx * A) * S), z = Math.round((cy + Y * zoom - ny * A) * S), dec = k * 8;
+          let val;
+          if (u >= 0 && z >= 0 && u < lw && z < lh && dans[z * lw + u]) val = px[lut[k][z * lw + u]] >>> dec & 255;
+          else val = px[Math.min(sh - 1, Math.max(0, z + g)) * sw + Math.min(sw - 1, Math.max(0, u + g))] >>> dec & 255;
+          val += (teinte[k] - val) * v;
+          val *= 1 - .2 * e * k1 + (1 - k) * .1 * iris;
+          val += (255 - val) * Math.min(1, spec);
+          D[o + k] = val;
+        }
+        D[o + 3] = cov * 255;
+      }
+      c.putImageData(img, 0, 0); bulle.style.transform = `translate(${x0 / S}px,${y0 / S}px)`;
+    }
+    function bouge(now) {
+      const dt = Math.min(.034, (now - b.t) / 1000 || .016); b.t = now;
+      for (let n = 0; n < 4; n++) {
+        const q = dt / 4, k = b.suit ? 900 : 230, c = b.suit ? 54 : 21;
+        b.v += (k * (b.tx - b.x) - c * b.v) * q; b.x += b.v * q;
+        b.lv += (260 * (b.tl - b.l) - 23 * b.lv) * q; b.l += b.lv * q;
+      }
+      if (!b.suit && !b.tient && Math.abs(b.tx - b.x) < pas() * .3) b.tl = 0;
+      if (Math.abs(b.tx - b.x) < .1 && Math.abs(b.v) < 2 && Math.abs(b.tl - b.l) < .004 && Math.abs(b.lv) < .03) { b.x = b.tx; b.v = 0; b.l = b.tl; b.lv = 0; b.raf = 0; peindre(); return; }
+      peindre(); b.raf = requestAnimationFrame(bouge);
+    }
+    function vers(x, l) {
+      b.tx = x; b.tl = l;
+      if (calme.matches) { b.x = x; b.v = 0; b.l = b.tl = 0; peindre(); return; }
+      if (!b.raf) { b.t = performance.now(); b.raf = requestAnimationFrame(bouge); }
+    }
+
+    /* ---------- changer de page ---------- */
+    function aller(i, direct) {
+      if (i === courant && !direct) { scrollTo({ top: 0, behavior: calme.matches ? 'auto' : 'smooth' }); return; }
+      if (!direct) hauteurs[courant] = scrollY;
+      tabs[courant].removeAttribute('aria-current'); pages[courant].hidden = true;
+      courant = i; tabs[i].setAttribute('aria-current', 'page'); pages[i].hidden = false;
+      scrollTo(0, hauteurs[i]);
+      try { localStorage.setItem('budgetPage', i); } catch (e) {}
+      if (direct) { b.x = b.tx = i * pas(); } else vers(i * pas(), 1);
+      bientot();
+    }
+    let doigt = null, vu = 0;
+    const sous = e => Math.max(0, Math.min((tabs.length - 1) * pas(), e.clientX - zone.getBoundingClientRect().left - pas() / 2));
+    zone.addEventListener('pointerdown', e => {
+      if (e.button || doigt) return;
+      doigt = { id: e.pointerId, x: e.clientX, on: false, i: Math.round(sous(e) / pas()) };
+      zone.setPointerCapture(e.pointerId); b.tient = true; vers(doigt.i * pas(), 1);
+    });
+    zone.addEventListener('pointermove', e => {
+      if (!doigt || e.pointerId !== doigt.id || (!doigt.on && Math.abs(e.clientX - doigt.x) < 6)) return;
+      doigt.on = b.suit = true; doigt.i = Math.round(sous(e) / pas()); vers(sous(e), 1);
+    });
+    const lacher = ok => e => {
+      if (!doigt || e.pointerId !== doigt.id) return;
+      const i = ok ? doigt.i : courant; doigt = null; b.suit = b.tient = false; vu = performance.now();
+      if (ok) aller(i);
+      vers(i * pas(), 1);
+    };
+    zone.addEventListener('pointerup', lacher(true)); zone.addEventListener('pointercancel', lacher(false));
+    tabs.forEach((t, i) => t.addEventListener('click', () => { if (performance.now() - vu > 400) aller(i); }));   // clavier et lecteurs d'écran
+
+    /* ---------- rester à jour ---------- */
+    const clavier = () => {
+      const a = document.activeElement, saisit = tactile.matches && a && /^(input|textarea)$/.test(a.localName);
+      if (bar.classList.toggle('cachee', !!saisit)) return; bientot();
+    };
+    addEventListener('focusin', clavier); addEventListener('focusout', () => setTimeout(clavier, 60));
+    addEventListener('scroll', bientot, { passive: true }); document.addEventListener('input', bientot);
+    const mo = new MutationObserver(() => { clavier(); bientot(); });
+    mo.observe(document.querySelector('.container'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'disabled'] });
+    const ro = new ResizeObserver(() => { mesurer(); bientot(); }); ro.observe(bar);
+    let densite = devicePixelRatio;
+    addEventListener('resize', () => { if (densite !== devicePixelRatio) { densite = devicePixelRatio; mesurer(); } bientot(); });
+    addEventListener('pageshow', bientot); bar.addEventListener('transitionend', e => { if (e.target === bar) bientot(); });
+
+    mesurer();
+    let debut = 0; try { debut = +localStorage.getItem('budgetPage') || 0; } catch (e) {}
+    if (debut > 0 && debut < tabs.length) aller(debut, true); else actualiser();
+  })();
   </script>
 </body>
 </html>
